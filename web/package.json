@@ -1,0 +1,25 @@
+{
+  "name": "flashcards-menta-web",
+  "version": "1.4.0",
+  "description": "Versão web do Flashcards Menta: os cartões ficam no navegador (IndexedDB), com backup em .zip",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "test": "node test.mjs"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "buffer": "^6.0.3",
+    "esbuild": "^0.28.2",
+    "fake-indexeddb": "^6.2.8",
+    "fflate": "^0.8.3",
+    "js-yaml": "^5.5.0",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.0.3",
+    "path-browserify": "^1.0.1",
+    "turndown": "^7.2.5"
+  }
+}

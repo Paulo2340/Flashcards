@@ -1,0 +1,4 @@
+# Netlify: em "Base directory" use web/
+[build]
+  command = "npm ci && npm run build"
+  publish = "dist"

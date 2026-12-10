@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark" data-appearance="mint">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' vaultimg: data: https: http:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'">
+  <title>Flashcards Menta</title>
+  <link rel="stylesheet" href="../../node_modules/katex/dist/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="chrome.css">
+  <link rel="stylesheet" href="mint.css" id="appearanceStyles">
+</head>
+<body>
+  <!-- Tela inicial (sem vault) -->
+  <div id="welcome" class="welcome hidden">
+    <div class="welcome-box">
+      <div class="logo-mark" aria-hidden="true"><span></span><span></span></div>
+      <h1>Flashcards</h1>
+      <p>Seus cartões ficam guardados como arquivos <code>.md</code> numa pasta do computador — o <strong>vault</strong>.
+        Cada subpasta é um assunto.</p>
+      <div class="welcome-actions">
+        <button class="btn primary" id="btnCreateDefault">Criar vault em Documentos</button>
+        <button class="btn" id="btnChooseVault">Abrir outra pasta…</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aplicativo -->
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="vault-name brand" id="vaultName" role="button" tabindex="0" aria-label="Abrir pasta do vault" title="Abrir pasta do vault"><span class="brand-mark" data-icon="cards"></span><span>Flashcards</span></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" aria-label="Buscar em todos os cartões" placeholder="Buscar em todos os cartões (Ctrl+F)">
+      </div>
+      <div class="top-actions">
+        <div class="view-tabs" id="viewTabs" role="tablist" aria-label="Visualização">
+          <button role="tab" data-view="cards" class="on" aria-selected="true" title="Pastas e editor de cartões"><span data-icon="cards"></span><span class="vt-label">Cartões</span></button>
+          <button role="tab" data-view="graph" aria-selected="false" title="Grafo das pastas e cartões (Ctrl+G)"><span data-icon="graph"></span><span class="vt-label">Grafo</span></button>
+        </div>
+        <button class="btn primary" id="btnReview" title="Revisar os cartões pendentes do Anki (o Anki agenda a próxima revisão)"><span data-icon="play"></span>Revisar (Anki)</button>
+        <button class="btn" id="btnStudy" title="Folhear os cartões da pasta atual, sem agendar nada"><span data-icon="book"></span>Folhear</button>
+        <div class="dropdown">
+          <button class="btn" id="btnAnki" title="Estudar e gerenciar a sincronização com o Anki" aria-haspopup="true" aria-expanded="false"><span data-icon="cap"></span>Estudar <span class="caret">▾</span></button>
+          <div class="menu hidden" id="ankiMenu">
+            <button data-act="review">Revisar cartões pendentes…</button>
+            <hr>
+            <button data-act="import">Importar baralhos do Anki…</button>
+            <button data-act="export-folder">Enviar pasta atual para o Anki</button>
+            <button data-act="export-all">Enviar o vault inteiro para o Anki</button>
+            <hr>
+            <button data-act="status">Testar conexão</button>
+          </div>
+        </div>
+        <button class="btn icon" id="btnSettings" title="Configurações" aria-label="Configurações">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="pane-head">
+        <span>Pastas</span>
+        <button class="btn icon small" id="btnNewRootFolder" title="Nova pasta na raiz" aria-label="Nova pasta na raiz"><span data-icon="plus"></span></button>
+      </div>
+      <div class="tree" id="tree"></div>
+    </aside>
+
+    <section class="cardlist">
+      <div class="pane-head">
+        <span id="listTitle" title="Cartões">Cartões</span>
+        <button class="btn primary small" id="btnNewCard" title="Novo cartão (Ctrl+N)">+ Cartão</button>
+      </div>
+      <div class="list-info"><label class="subfolder-toggle"><input type="checkbox" id="chkRecursive"> Incluir subpastas</label><span id="cardCount" class="card-count" aria-live="polite"></span></div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <main class="editor" id="editor">
+      <div class="empty-editor" id="emptyEditor">
+        <p>Selecione um cartão ou crie um novo.</p>
+        <p class="hint">Use <code>$...$</code> para fórmulas na linha e <code>$$...$$</code> em bloco.
+          Cole (Ctrl+V) ou arraste imagens direto no texto.</p>
+      </div>
+
+      <div class="editor-inner hidden" id="editorInner">
+        <div class="editor-head">
+          <div class="crumbs" id="crumbs"></div>
+          <div class="save-state" id="saveState"></div>
+          <div class="seg" id="modeSeg" role="group" aria-label="Modo do editor">
+            <button data-mode="edit" aria-pressed="false"><span data-icon="edit"></span>Editar</button>
+            <button data-mode="split" aria-pressed="false"><span data-icon="split"></span>Dividir</button>
+            <button data-mode="preview" aria-pressed="false"><span data-icon="eye"></span>Visualizar</button>
+          </div>
+          <button class="btn small danger" id="btnDeleteCard" title="Excluir cartão" aria-label="Excluir cartão"><span data-icon="trash"></span><span class="delete-label">Excluir</span></button>
+        </div>
+
+        <div class="toolbar" id="toolbar">
+          <button data-wrap="**" title="Negrito (Ctrl+B)"><b>B</b></button>
+          <button data-wrap="*" title="Itálico (Ctrl+I)"><i>I</i></button>
+          <button data-wrap="<u>" data-close="</u>" title="Sublinhar"><u>U</u></button>
+          <button data-wrap="~~" title="Tachado"><s>S</s></button>
+          <button data-wrap="`" title="Código">&lt;/&gt;</button>
+          <button data-wrap="<sup>" data-close="</sup>" title="Sobrescrito">x<sup>2</sup></button>
+          <button data-wrap="<sub>" data-close="</sub>" title="Subscrito">x<sub>2</sub></button>
+          <span class="sep"></span>
+          <button data-insert="inline-math" title="Fórmula na linha (Ctrl+M)">$x$</button>
+          <button data-insert="block-math" title="Fórmula em bloco (Ctrl+Shift+M)">$$</button>
+          <span class="sep"></span>
+          <button data-insert="list" title="Lista" aria-label="Lista"><span data-icon="list"></span></button>
+          <button data-insert="ordered-list" title="Lista numerada" aria-label="Lista numerada"><span data-icon="ordered"></span></button>
+          <span class="sep"></span>
+          <button data-insert="image" title="Inserir imagem" aria-label="Inserir imagem"><span data-icon="image"></span></button>
+          <button data-insert="link" title="Inserir link" aria-label="Inserir link"><span data-icon="link"></span></button>
+          <div class="tags">
+            <span>Tags</span>
+            <label class="tag-input"><span data-icon="tag"></span><input id="tagsInput" aria-label="Tags separadas por espaço" placeholder="Separadas por espaço"></label>
+          </div>
+        </div>
+
+        <div class="sides mode-split" id="sides">
+          <div class="side">
+            <label class="side-label" for="frontInput"><span data-icon="cards"></span>Frente</label>
+            <div class="side-body">
+              <textarea id="frontInput" spellcheck="true" placeholder="Pergunta…"></textarea>
+              <div class="preview md" id="frontPreview"></div>
+            </div>
+          </div>
+          <div class="side">
+            <label class="side-label" for="backInput"><span data-icon="file"></span>Verso</label>
+            <div class="side-body">
+              <textarea id="backInput" spellcheck="true" placeholder="Resposta…"></textarea>
+              <div class="preview md" id="backPreview"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Grafo -->
+    <section class="graph-view hidden" id="graphView" aria-label="Grafo de pastas e cartões">
+      <canvas id="graphCanvas" role="img" aria-label="Grafo: pastas são círculos com ícone, cartões são pequenos retângulos ligados à sua pasta"></canvas>
+
+      <div class="graph-panel" id="graphPanel">
+        <details open>
+          <summary>Filtros</summary>
+          <label class="gp-check"><input type="checkbox" id="gShowCards"> Mostrar cartões</label>
+          <label class="gp-check"><input type="checkbox" id="gTagLinks"> Ligar cartões com tags em comum</label>
+          <button class="btn small" id="gExpandAll">Expandir todas as pastas</button>
+        </details>
+        <details>
+          <summary>Exibição</summary>
+          <label class="gp-check"><input type="checkbox" id="gCardLabels"> Sempre mostrar o texto dos cartões</label>
+          <label class="gp-range">Tamanho dos nós<input type="range" id="gSize" min="0.6" max="1.8" step="0.1"></label>
+        </details>
+        <details>
+          <summary>Forças</summary>
+          <label class="gp-range">Repulsão<input type="range" id="gRepel" min="0.3" max="3" step="0.1"></label>
+          <label class="gp-range">Distância dos links<input type="range" id="gDist" min="0.5" max="2.5" step="0.1"></label>
+          <button class="btn small" id="gReset">Reorganizar</button>
+        </details>
+      </div>
+
+      <div class="graph-legend" aria-hidden="true">
+        <span><i class="lg-folder"></i>Pasta</span>
+        <span><i class="lg-card"></i>Cartão</span>
+        <span><i class="lg-sub"></i>Subpasta</span>
+        <span id="graphStats" class="lg-stats"></span>
+      </div>
+      <div class="graph-hint" aria-hidden="true">Clique para detalhes · duplo clique abre o cartão ou recolhe a pasta · arraste para mover · roda do mouse para zoom</div>
+
+      <div class="graph-zoom">
+        <button class="btn icon small" id="graphZoomIn" title="Aproximar" aria-label="Aproximar"><span data-icon="plus"></span></button>
+        <button class="btn icon small" id="graphZoomOut" title="Afastar" aria-label="Afastar"><span data-icon="minus"></span></button>
+        <button class="btn icon small" id="graphFit" title="Enquadrar tudo" aria-label="Enquadrar tudo"><span data-icon="fit"></span></button>
+      </div>
+
+      <aside class="graph-info hidden" id="graphInfo" aria-live="polite"></aside>
+      <div class="graph-empty hidden" id="graphEmpty">Nenhuma pasta ou cartão ainda.<br>Crie cartões na aba <b>Cartões</b> para vê-los aqui.</div>
+    </section>
+  </div>
+
+  <!-- Estudo -->
+  <div id="study" class="study hidden">
+    <div class="study-top">
+      <span id="studyTitle"></span>
+      <span id="studyCount"></span>
+      <button class="btn small" id="btnStudyClose">Fechar (Esc)</button>
+    </div>
+    <div class="study-card" id="studyCard">
+      <div class="md" id="studyFront"></div>
+      <hr class="study-divider hidden" id="studyDivider">
+      <div class="md hidden" id="studyBack"></div>
+    </div>
+    <div class="study-actions">
+      <button class="btn" id="btnStudyPrev">← Anterior</button>
+      <button class="btn primary" id="btnStudyFlip">Mostrar resposta (Espaço)</button>
+      <button class="btn" id="btnStudyNext">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- Revisão com o Anki -->
+  <div id="review" class="study hidden">
+    <div class="study-top">
+      <span id="reviewTitle"></span>
+      <span class="counts" id="reviewCounts"></span>
+      <span class="review-last" id="reviewLast"></span>
+      <button class="btn small" id="btnReviewEdit" title="Abrir este cartão no editor">Editar cartão</button>
+      <button class="btn small" id="btnReviewClose">Fechar (Esc)</button>
+    </div>
+    <div class="study-card" id="reviewCard">
+      <div class="md" id="reviewFront"></div>
+      <hr class="study-divider hidden" id="reviewDivider">
+      <div class="md hidden" id="reviewBack"></div>
+    </div>
+    <div class="study-actions" id="reviewShowBar">
+      <button class="btn primary wide" id="btnReviewShow">Mostrar resposta (Espaço)</button>
+    </div>
+    <div class="study-actions hidden" id="reviewAnswerBar">
+      <button class="btn ease ease1" data-ease="1"><b>De novo</b><small>1</small></button>
+      <button class="btn ease ease2" data-ease="2"><b>Difícil</b><small>2</small></button>
+      <button class="btn ease ease3" data-ease="3"><b>Bom</b><small>3 / Espaço</small></button>
+      <button class="btn ease ease4" data-ease="4"><b>Fácil</b><small>4</small></button>
+    </div>
+    <div class="review-done hidden" id="reviewDone"></div>
+  </div>
+
+  <!-- Modal genérico -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+  <script src="graph.js"></script>
+</body>
+</html>

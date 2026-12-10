@@ -1,0 +1,14 @@
+{
+  "name": "Flashcards Menta",
+  "short_name": "Flashcards",
+  "description": "Flashcards em Markdown com LaTeX, imagens e sincronização com o Anki",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#151c23",
+  "theme_color": "#151c23",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

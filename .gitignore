@@ -1,0 +1,16 @@
+# Dependências e builds
+node_modules/
+dist/
+release/
+
+# Artefatos locais de QA e capturas de tela
+.impeccable/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.env
+.claude/

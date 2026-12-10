@@ -1,0 +1,41 @@
+/* Ajustes da versão web sobre o visual do desktop (sem barra de título do Windows). */
+.topbar { -webkit-app-region: none; }
+.topbar button, .topbar input, .topbar .vault-name, .topbar .menu { -webkit-app-region: none; }
+.vault-name { cursor: default; }
+
+/* Modal "Dados e backup" */
+.web-data p { margin: 0 0 12px; line-height: 1.5; }
+.web-data .small { font-size: 12px; margin-top: 14px; }
+.web-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.web-stats div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.web-stats dt { font-size: 12px; color: var(--muted); }
+.web-stats dd { margin: 4px 0 0; font-size: 17px; font-weight: 600; }
+.web-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.web-actions .btn { display: inline-flex; align-items: center; gap: 8px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
+@media (max-width: 560px) { .web-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Conta e sincronização */
+.sync-btn { display: inline-flex; align-items: center; gap: 8px; }
+.sync-btn[data-state="syncing"] .ui-icon { animation: sync-spin 1.1s linear infinite; }
+.sync-btn[data-state="ok"] .ui-icon { color: var(--accent); }
+.sync-btn[data-state="error"] { border-color: #e5484d; color: #ff8b8e; }
+.sync-btn[data-state="offline"] { opacity: .75; }
+@keyframes sync-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sync-btn[data-state="syncing"] .ui-icon { animation: none; } }
+.web-stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.web-error { color: #ff8b8e; }
+.web-login p { margin: 0 0 14px; line-height: 1.5; }
+.web-login .wide { width: 100%; justify-content: center; }
+.web-login .or { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--muted); font-size: 12px; }
+.web-login .or::before, .web-login .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.web-login input[type="email"] { width: 100%; }
+.login-sent { margin-top: 12px !important; }
+.welcome-login { margin-top: 10px; }
+
+/* Telas estreitas: Dados e Conta viram só ícone, para caber a engrenagem */
+@media (max-width: 1300px) {
+  #btnData .web-label, #btnAccount .web-label { display: none; }
+  #btnData, #btnAccount { padding-left: 10px; padding-right: 10px; }
+  .top-actions #btnData .ui-icon, .top-actions #btnAccount .ui-icon { display: inline-block; }
+}
