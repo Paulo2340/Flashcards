@@ -64,7 +64,10 @@ function requireVault() {
 let win;
 function chromeColors() {
   const dark = config.theme === 'dark' || (config.theme !== 'light' && nativeTheme.shouldUseDarkColors);
-  return { color: dark ? '#151c23' : '#f4f8f6', symbolColor: dark ? '#edf3f5' : '#263c35', height: 28 };
+  // Mesmas cores e altura da barra do topo (src/renderer/styles/tokens.css)
+  const classic = config.appearance === 'classic';
+  const color = dark ? (classic ? '#1c1f24' : '#131c23') : (classic ? '#ffffff' : '#e9f1ee');
+  return { color, symbolColor: dark ? '#edf3f5' : '#263c35', height: 55 };
 }
 function createWindow() {
   win = new BrowserWindow({

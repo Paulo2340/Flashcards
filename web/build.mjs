@@ -87,22 +87,23 @@ const bundle = {
 await esbuild.build(bundle);
 
 // ---------- 3. Interface (mesmos arquivos do desktop) ----------
-for (const f of ['graph.js', 'icons.js', 'styles.css', 'chrome.css', 'mint.css', 'sidebar-wave.svg']) {
-  copy(path.join(renderer, f), path.join(dist, f));
-}
+copy(path.join(renderer, 'js'), path.join(dist, 'js'));
+copy(path.join(renderer, 'styles'), path.join(dist, 'styles'));
 
 const readText = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 
-const app = patch(readText(path.join(renderer, 'app.js')), 'app.js', [
-  ["info.root + '\\n(clique para abrir no Explorer)'", 'info.root'],
-  ['para a Lixeira do Windows.', 'para a Lixeira (botão Dados, no topo).'],
+const patchScript = (name, pairs) => fs.writeFileSync(path.join(dist, 'js', name), patch(readText(path.join(renderer, 'js', name)), name, pairs));
+const webTrash = ['para a Lixeira do Windows.', 'para a Lixeira (botão Dados, no topo).'];
+patchScript('main.js', [["info.root + '\\n(clique para abrir no Explorer)'", 'info.root']]);
+patchScript('folders.js', [webTrash]);
+patchScript('editor.js', [webTrash]);
+patchScript('settings.js', [
   ['Seguir o Windows', 'Seguir o sistema'],
-  ['<label>Pasta do vault</label>', '<label>Vault</label>'],
+  ['<label for="sVault">Pasta do vault</label>', '<label for="sVault">Vault</label>'],
   ['id="sChange">Trocar…</button>', 'id="sChange">Importar…</button>'],
   ['<small>Onde os cartões (.md) e as imagens (pasta media) ficam guardados.</small>',
     '<small>Os cartões ficam guardados neste navegador. Use o botão <b>Dados</b> para baixar um backup (.zip).</small>'],
 ]);
-fs.writeFileSync(path.join(dist, 'app.js'), app);
 
 const csp = [
   "default-src 'self'",
@@ -122,13 +123,13 @@ html = patch(html, 'index.html', [
   ['<meta charset="utf-8">', `<meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Crie flashcards em Markdown com fórmulas LaTeX e imagens, organize em pastas e sincronize com o Anki.">
-  <meta name="theme-color" content="#151c23">
+  <meta name="theme-color" content="#131c23">
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="manifest" href="manifest.webmanifest">`],
   ['href="../../node_modules/katex/dist/katex.min.css"', 'href="katex/katex.min.css"'],
-  ['<link rel="stylesheet" href="mint.css" id="appearanceStyles">',
-    '<link rel="stylesheet" href="mint.css" id="appearanceStyles">\n  <link rel="stylesheet" href="web.css">'],
+  ['<link rel="stylesheet" href="styles/classic.css">',
+    '<link rel="stylesheet" href="styles/classic.css">\n  <link rel="stylesheet" href="web.css">'],
   ['Seus cartões ficam guardados como arquivos <code>.md</code> numa pasta do computador — o <strong>vault</strong>.\n        Cada subpasta é um assunto.',
     'Crie cartões em Markdown, com fórmulas LaTeX e imagens, organizados em pastas — o seu <strong>vault</strong>.\n        Eles ficam guardados <strong>neste navegador</strong>; dá para baixar um backup ou levar para o app desktop quando quiser.'],
   ['id="btnCreateDefault">Criar vault em Documentos</button>', 'id="btnCreateDefault">Começar um vault novo</button>'],
@@ -136,8 +137,8 @@ html = patch(html, 'index.html', [
   ['aria-label="Abrir pasta do vault" title="Abrir pasta do vault"', 'aria-label="Flashcards" title="Flashcards"'],
   ['id="btnChooseVault">Importar vault (pasta ou .zip)…</button>\n      </div>',
     'id="btnChooseVault">Importar vault (pasta ou .zip)…</button>\n      </div>\n      <button class="btn welcome-login hidden" id="btnWelcomeLogin">Já tenho conta: entrar e sincronizar</button>'],
-  ['<script src="icons.js"></script>', '<script src="config.js"></script>\n  <script src="web-api.js"></script>\n  <script src="icons.js"></script>'],
-  ['<script src="graph.js"></script>', '<script src="graph.js"></script>\n  <script src="web-extras.js"></script>'],
+  ['<script src="js/icons.js"></script>', '<script src="config.js"></script>\n  <script src="web-api.js"></script>\n  <script src="js/icons.js"></script>'],
+  ['<script src="js/main.js"></script>', '<script src="js/main.js"></script>\n  <script src="web-extras.js"></script>'],
 ]);
 fs.writeFileSync(path.join(dist, 'index.html'), html);
 

@@ -1,0 +1,52 @@
+/* Telas cheias de estudo: Folhear e Revisão com o Anki. */
+.study {
+  position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center;
+  background: var(--bg); -webkit-app-region: no-drag;
+}
+.study-top {
+  display: flex; align-items: center; gap: 14px; flex-shrink: 0; width: 100%; height: var(--topbar-height);
+  padding: 0 calc(var(--window-controls) + 14px) 0 22px; color: var(--muted); font-size: var(--fs-sm); -webkit-app-region: drag;
+}
+.study-top button { -webkit-app-region: no-drag; }
+.study-title { overflow: hidden; color: var(--text); font-size: var(--fs-md); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.study-count, .counts { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.review-last { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.counts { display: inline-flex; gap: 12px; font-size: var(--fs-md); font-weight: 600; }
+.counts .cur { text-decoration: underline; text-underline-offset: 4px; }
+.study-close { display: flex; flex-shrink: 0; gap: 8px; margin-left: auto; }
+
+/* O cartão tem o tamanho do conteúdo: ao mostrar a resposta ele cresce para baixo
+   e a pergunta fica parada no lugar. */
+.study-stage { display: flex; flex: 1; align-items: flex-start; justify-content: center; width: 100%; min-height: 0; padding: clamp(8px, 9vh, 96px) 24px 16px; }
+.study-card {
+  width: min(780px, 100%); min-height: min(320px, 100%); max-height: 100%; overflow: auto; padding: 40px 48px;
+  border: 1px solid var(--line-soft); border-radius: var(--r-panel); background: var(--card); box-shadow: var(--shadow);
+  font-size: 20px; line-height: 1.6; cursor: pointer;
+}
+.study-divider { margin: 28px 0; border: 0; border-top: 1px solid var(--line); }
+
+.study-actions { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 10px; flex-shrink: 0; padding: 8px 24px 32px; }
+.study-actions .btn { min-height: 48px; }
+.study-actions .btn.icon { width: 48px; }
+.study-actions .btn.wide { min-width: 260px; }
+.btn.ease { min-width: 124px; justify-content: space-between; padding: 8px 14px; }
+.btn.ease kbd { color: var(--muted); }
+.btn.ease1 b { color: var(--c-learn); }
+.btn.ease2 b { color: var(--c-hard); }
+.btn.ease3 b { color: var(--c-review); }
+.btn.ease4 b { color: var(--c-new); }
+.btn.ease1:hover { border-color: var(--c-learn); }
+.btn.ease2:hover { border-color: var(--c-hard); }
+.btn.ease3:hover { border-color: var(--c-review); }
+.btn.ease4:hover { border-color: var(--c-new); }
+.btn.ease:disabled { cursor: wait; }
+
+.review-done { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; max-width: 520px; padding: 24px; text-align: center; }
+.review-done h2 { margin: 0; font-size: 26px; line-height: 1.25; }
+.review-done p { margin: 0; }
+.review-tally { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 6px 0 10px; }
+.review-tally div { display: flex; flex-direction: column; min-width: 64px; }
+.review-tally dt { order: 2; color: var(--muted); font-size: var(--fs-sm); }
+.review-tally dd { margin: 0; font-size: 24px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) { .study-card { padding: 24px; font-size: 18px; } .study-stage { padding-inline: 12px; } }

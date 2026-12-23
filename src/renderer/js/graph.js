@@ -520,7 +520,7 @@ function drawGraph() {
     ctx.globalAlpha = on ? 1 : 0.25;
     ctx.font = font;
     ctx.lineWidth = 4;
-    ctx.strokeStyle = C.bg;
+    ctx.strokeStyle = C.panel;
     const y = p.y + (n.kind === 'folder' ? 7 + (n.root ? 6 : 0) : 4);
     ctx.strokeText(text, p.x, y);
     ctx.fillStyle = color;

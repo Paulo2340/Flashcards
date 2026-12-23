@@ -1,0 +1,73 @@
+/* Editor: cabeçalho, barra de formatação e as duas faces do cartão.
+   Os ajustes de largura olham para o próprio editor (container), não para a janela. */
+.editor {
+  grid-area: editor; display: flex; min-width: 0; min-height: 0; container: editor / inline-size;
+  border-top: 1px solid var(--line-soft); background: var(--panel);
+}
+.empty-editor { max-width: 440px; margin: auto; padding: 30px; color: var(--muted); text-align: center; text-wrap: balance; }
+.empty-editor > p { margin: 0 0 8px; }
+.empty-editor > p:first-child { color: var(--text); font-size: 18px; }
+.editor-inner { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; --pad: 20px; padding: 0 var(--pad); }
+
+.editor-head { display: flex; align-items: center; gap: 10px; padding: 12px 0 8px; }
+.crumbs { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+.crumbs b { color: var(--text); font-weight: 600; }
+.save-state { color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; }
+.save-state:empty { display: none; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; flex-shrink: 0; padding-bottom: 10px; }
+.toolbar > button {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 32px; padding: 0 6px;
+  border: 0; border-radius: 7px; background: none; color: var(--muted); font-size: 15px; cursor: pointer;
+}
+.toolbar > button:hover { background: var(--panel-2); color: var(--text); }
+.toolbar > button:first-child { margin-left: -6px; }
+.toolbar :is(sup, sub) { font-size: .68em; line-height: 0; }
+.toolbar .tx { font-family: var(--mono); font-size: var(--fs-sm); }
+.toolbar .sep { width: 1px; height: 18px; margin: 0 6px; background: var(--line); }
+.tag-input { position: relative; display: flex; align-items: center; flex: 1 1 180px; max-width: 280px; margin-left: auto; }
+.tag-input > [data-icon] { position: absolute; left: 10px; color: var(--muted); pointer-events: none; }
+.tag-input .ui-icon { width: 15px; height: 15px; }
+.tag-input input {
+  width: 100%; height: 32px; padding: 0 10px 0 32px; border: 1px solid var(--line); border-radius: var(--r-control);
+  background: transparent; font-size: var(--fs-sm); text-overflow: ellipsis;
+}
+
+.sides { display: flex; flex: 1; flex-direction: column; gap: 14px; min-height: 0; overflow: auto; margin: 0 -4px; padding: 4px 4px 20px; }
+.side {
+  display: flex; flex: 1; flex-direction: column; min-height: 180px;
+  border: 1px solid var(--line-soft); border-radius: var(--r-card); background: var(--card); transition: border-color 120ms ease-out;
+}
+.side:focus-within { border-color: var(--accent); }
+.side-label { padding: 12px 18px 0; color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
+.side:focus-within .side-label { color: var(--accent); }
+.side-body { display: grid; flex: 1; grid-template-columns: 1fr 1fr; min-height: 0; }
+.side-body textarea {
+  min-width: 0; min-height: 110px; padding: 8px 18px 16px; border: 0; outline: none; resize: none; background: transparent;
+  font: 15px/1.7 var(--mono); tab-size: 2; border-radius: 0 0 var(--r-card) var(--r-card);
+}
+.side-body textarea::placeholder { font-family: var(--sans); }
+.side-body textarea.dragover { background: var(--accent-soft); }
+.side-body .preview { min-width: 0; min-height: 110px; overflow: auto; margin-bottom: 12px; padding: 8px 18px 4px; border-left: 1px solid var(--line-soft); font-size: var(--fs-lg); line-height: 1.6; }
+.mode-edit .side-body, .mode-preview .side-body { grid-template-columns: 1fr; }
+.mode-edit .preview, .mode-preview textarea { display: none; }
+.mode-preview .side-body .preview { border-left: 0; font-size: 17px; }
+
+@container editor (max-width: 760px) {
+  #modeSeg .lbl { display: none; }
+  #modeSeg button { padding: 0 10px; }
+}
+@container editor (max-width: 560px) {
+  .editor-inner { --pad: 14px; }
+  .toolbar { gap: 0; }
+  .toolbar > button { min-width: 25px; padding: 0 3px; }
+  .toolbar .sep { margin: 0 3px; }
+  .tag-input { flex-basis: 100%; max-width: none; margin-top: 6px; }
+  .side-body textarea { padding-inline: 14px; font-size: 14px; }
+  .side-body .preview { padding-inline: 14px; font-size: 15px; }
+  .side-label { padding-inline: 14px; }
+}
+@media (max-height: 680px) {
+  .side { min-height: 140px; }
+  .side-body textarea, .side-body .preview { min-height: 80px; }
+}

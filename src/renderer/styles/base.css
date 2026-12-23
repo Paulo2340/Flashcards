@@ -1,0 +1,132 @@
+/* Elementos básicos e controles usados em todas as telas. */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: var(--fs-md)/1.5 var(--sans); overflow: hidden; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out; }
+input, textarea { caret-color: var(--accent); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .9; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; flex-shrink: 0; }
+code { font-family: var(--mono); font-size: .92em; }
+::selection { background: var(--accent-soft); color: var(--text); }
+
+:is(button, input, textarea, select, summary, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+kbd {
+  display: inline-block; min-width: 20px; padding: 0 6px; border: 1px solid currentColor; border-radius: 5px;
+  font: 500 11px/18px var(--sans); text-align: center; opacity: .72;
+}
+
+/* ---------- Ícones ---------- */
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ui-icon { flex-shrink: 0; }
+[data-icon] { display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control); padding: 6px 14px;
+  border: 1px solid var(--line); border-radius: var(--r-control); background: var(--card);
+  font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.btn:hover { background: var(--panel-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.danger { color: var(--danger); }
+.btn.danger:hover { border-color: var(--danger); }
+.btn.small { min-height: 30px; padding: 3px 11px; font-size: var(--fs-sm); }
+.btn.icon { width: var(--control); padding: 0; }
+.btn.icon.small { width: 30px; }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.quiet:hover { background: var(--panel-2); color: var(--text); }
+.btn.quiet.danger:hover { color: var(--danger); }
+button:disabled { cursor: default; opacity: .45; }
+
+/* Escolha única: Cartões | Grafo, Editar | Dividir | Visualizar */
+.seg { display: inline-flex; flex-shrink: 0; gap: 2px; padding: 3px; border-radius: 10px; background: var(--seg); }
+.seg button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 30px; padding: 0 11px;
+  border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: var(--fs-sm); font-weight: 600;
+  white-space: nowrap; cursor: pointer;
+}
+.seg button:hover { color: var(--text); }
+.seg button.on { background: var(--seg-on); color: var(--text); box-shadow: 0 1px 2px #0003; }
+.seg button.on .ui-icon { color: var(--accent); }
+.seg .ui-icon { width: 17px; height: 17px; }
+
+/* ---------- Menu suspenso ---------- */
+.dropdown { position: relative; }
+.caret { font-size: 11px; opacity: .7; }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 280px; padding: 6px;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow);
+}
+.menu button { padding: 8px 10px; border: 0; border-radius: 7px; background: none; text-align: left; cursor: pointer; }
+.menu button:hover { background: var(--panel-2); }
+.menu hr { width: 100%; margin: 6px 0; border: 0; border-top: 1px solid var(--line-soft); }
+
+/* ---------- Caixas de diálogo ---------- */
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--veil); -webkit-app-region: no-drag; }
+.modal {
+  display: flex; flex-direction: column; width: min(580px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 24px 0 20px;
+  border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--panel); box-shadow: var(--shadow);
+}
+.modal h2 { margin: 0 0 16px; padding: 0 24px; font-size: var(--fs-xl); line-height: 1.3; }
+#modalBody { min-height: 0; overflow: auto; padding: 2px 24px; }
+#modalBody > p:first-child, #modalBody > div > p:first-child { margin-top: 0; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 20px 24px 0; }
+
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; }
+.field label { font-weight: 600; }
+.field small { color: var(--muted); font-size: var(--fs-xs); }
+.field input, .field select {
+  width: 100%; min-height: 38px; padding: 7px 11px; border: 1px solid var(--line); border-radius: var(--r-control);
+  background: var(--card); color: var(--text);
+}
+.field-row { display: flex; gap: 8px; }
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.form-section + .form-section { margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.form-section h3 { margin: 0 0 12px; font-size: var(--fs-lg); }
+.form-section > .field:last-child { margin-bottom: 8px; }
+.check { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+#modalBody > div > .check { margin-top: 14px; }
+
+/* Lista de baralhos (importar e revisar); --depth é o nível do subbaralho */
+.deck-list { max-height: 340px; overflow: auto; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); }
+.deck-list label { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 7px; cursor: pointer; }
+.deck-list label:hover, .deck-list label:has(input:checked) { background: var(--panel-2); }
+.deck-list .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.deck-import label { padding-left: calc(8px + var(--depth) * 18px); }
+.deck-tools { display: flex; gap: 8px; margin-bottom: 8px; }
+.deck-pick label { display: grid; grid-template-columns: 18px 1fr 52px 52px 52px; }
+.deck-pick .deck-name { padding-left: calc(var(--depth) * 16px); overflow-wrap: anywhere; }
+.deck-pick .n { margin: 0; text-align: right; font-weight: 600; }
+.deck-pick .zero { font-weight: 400; opacity: .55; }
+.deck-pick .hdr, .deck-pick .hdr:hover { background: none; color: var(--muted); font-size: var(--fs-xs); cursor: default; }
+
+.progress { height: 6px; margin: 12px 0 8px; overflow: hidden; border-radius: 3px; background: var(--panel-2); }
+.progress div { width: 0; height: 100%; background: var(--accent); transition: width .15s; }
+.report ul { max-height: 200px; overflow: auto; padding-left: 18px; color: var(--muted); }
+
+/* ---------- Aviso ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 20px; z-index: 60; max-width: 70vw; padding: 10px 18px; transform: translateX(-50%);
+  border-radius: 10px; background: var(--text); color: var(--bg); font-size: var(--fs-sm); font-weight: 500; box-shadow: var(--shadow);
+}
+.toast.error { background: var(--danger); color: var(--bg); }
+
+/* ---------- Cores de estado do Anki ---------- */
+.c-new { color: var(--c-new) !important; }
+.c-learn { color: var(--c-learn) !important; }
+.c-review { color: var(--c-review) !important; }
+.anki-dot { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 5px; background: color-mix(in srgb, var(--muted) 38%, transparent) padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--muted) 65%, transparent); }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }

@@ -1,0 +1,132 @@
+/* Cores e medidas. Todo o resto do CSS usa só estas variáveis.
+   data-appearance: mint | classic      data-theme: dark | light (sempre definido por applyTheme) */
+:root {
+  /* Tipografia */
+  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 21px;
+
+  /* Formas: quanto maior a superfície, maior o raio */
+  --r-control: 8px;
+  --r-card: 12px;
+  --r-panel: 16px;
+
+  /* Estrutura da janela. main.js usa a mesma altura para os botões do Windows. */
+  --topbar-height: 56px;
+  --sidebar-width: clamp(220px, 19vw, 300px);
+  --list-width: clamp(264px, 23vw, 380px);
+  --control: 36px;
+
+  /* Espaço dos botões do Windows (minimizar, maximizar, fechar); zero no navegador */
+  --window-controls: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+}
+
+/* ---------- Menta ---------- */
+:root[data-appearance="mint"][data-theme="dark"] {
+  --bg: #131c23;
+  --panel: #1a242c;
+  --panel-2: #283640;
+  --card: #212d36;
+  --seg: #0e161c;
+  --seg-on: #2b3a45;
+  --line: #37444e;
+  --line-soft: #29353e;
+  --text: #f0f3f5;
+  --muted: #a9b5bc;
+  --accent: #70e7c5;
+  --accent-hover: #8cf0d3;
+  --accent-soft: #21473f;
+  --accent-text: #092d25;
+  --danger: #f28f8c;
+  --code-bg: #2a3842;
+  --c-new: #86bfff;
+  --c-learn: #f49c95;
+  --c-hard: #e7c380;
+  --c-review: #70e7c5;
+  --shadow: 0 14px 38px #0006;
+  --veil: rgba(8, 13, 17, .6);
+  --wave-opacity: .8;
+  color-scheme: dark;
+}
+:root[data-appearance="mint"][data-theme="light"] {
+  --bg: #e9f1ee;
+  --panel: #f6faf8;
+  --panel-2: #e0ebe6;
+  --card: #ffffff;
+  --seg: #d9e6e0;
+  --seg-on: #ffffff;
+  --line: #c3d3cc;
+  --line-soft: #dbe6e1;
+  --text: #233a32;
+  --muted: #53675e;
+  --accent: #166e55;
+  --accent-hover: #115a45;
+  --accent-soft: #cfe9dd;
+  --accent-text: #ffffff;
+  --danger: #af3835;
+  --code-bg: #e8f0ec;
+  --c-new: #215f9a;
+  --c-learn: #af3835;
+  --c-hard: #815917;
+  --c-review: #166e55;
+  --shadow: 0 14px 38px #213f2926;
+  --veil: rgba(28, 48, 40, .38);
+  --wave-opacity: .75;
+  color-scheme: light;
+}
+
+/* ---------- Clássica ---------- */
+:root[data-appearance="classic"][data-theme="dark"] {
+  --bg: #15171b;
+  --panel: #1c1f24;
+  --panel-2: #23272d;
+  --card: #1c1f24;
+  --seg: #121417;
+  --seg-on: #2e333a;
+  --line: #2e333a;
+  --line-soft: #2e333a;
+  --text: #e6e6e3;
+  --muted: #959aa2;
+  --accent: #5fb3a1;
+  --accent-hover: #72c2b1;
+  --accent-soft: #233a35;
+  --accent-text: #0d1513;
+  --danger: #e0756d;
+  --code-bg: #262a30;
+  --c-new: #6aa9e0;
+  --c-learn: #e0756d;
+  --c-hard: #d8a24a;
+  --c-review: #5fbf82;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+  --veil: rgba(10, 12, 15, .55);
+  color-scheme: dark;
+}
+:root[data-appearance="classic"][data-theme="light"] {
+  --bg: #f6f5f2;
+  --panel: #ffffff;
+  --panel-2: #efeee9;
+  --card: #ffffff;
+  --seg: #efeee9;
+  --seg-on: #ffffff;
+  --line: #e1dfd8;
+  --line-soft: #e1dfd8;
+  --text: #1f2023;
+  --muted: #66676c;
+  --accent: #2f6f62;
+  --accent-hover: #285f54;
+  --accent-soft: #dbece7;
+  --accent-text: #ffffff;
+  --danger: #b2413a;
+  --code-bg: #f0efe9;
+  --c-new: #2b6ca8;
+  --c-learn: #b2413a;
+  --c-hard: #8a5a12;
+  --c-review: #2d7a48;
+  --shadow: 0 10px 30px rgba(20, 20, 25, .14);
+  --veil: rgba(10, 12, 15, .45);
+  color-scheme: light;
+}

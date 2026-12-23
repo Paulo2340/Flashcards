@@ -24,7 +24,7 @@ web/
 
 O código do desktop **não foi duplicado**. O build reaproveita:
 
-- `src/renderer/` (HTML, CSS, `app.js`, `graph.js`): copiados para `dist/`, com alguns textos de desktop trocados ("Lixeira do Windows", "Seguir o Windows"…). Se um desses textos mudar no desktop, o build falha avisando qual.
+- `src/renderer/` (HTML, `js/` e `styles/`): copiados para `dist/`, com alguns textos de desktop trocados ("Lixeira do Windows", "Seguir o Windows"…). Se um desses textos mudar no desktop, o build falha avisando qual.
 - `src/main/vault.js`, `src/main/anki.js` e `src/shared/markdown.js`: empacotados com esbuild. O `fs` deles aponta para `memfs.js`, então o vault é exatamente o mesmo: pastas, arquivos `.md` com frontmatter, `media/`, `_anki.json`.
 
 Toda correção feita no desktop chega à web no próximo build.

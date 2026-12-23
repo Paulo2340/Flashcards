@@ -1,0 +1,29 @@
+/* Aparência Clássica: mais compacta e plana, com colunas separadas por linhas finas. */
+:root[data-appearance="classic"] {
+  --r-control: 6px;
+  --r-card: 8px;
+  --r-panel: 12px;
+  --sidebar-width: clamp(210px, 18vw, 250px);
+  --list-width: clamp(260px, 22vw, 310px);
+  --control: 32px;
+
+  & .topbar { background: var(--panel); border-bottom: 1px solid var(--line); }
+  & .search input { background: var(--bg); }
+  & .search svg { top: 7px; }
+  & .sidebar { background: var(--panel); }
+  & .node { min-height: 28px; padding-block: 1px; }
+  & .node.active { font-weight: 600; }
+  & .cardlist { border-width: 0 1px; border-top-left-radius: 0; background: var(--bg); }
+  & .card-item { margin-bottom: 6px; padding: 9px 11px; font-size: var(--fs-sm); }
+  & .card-item.active { background: var(--card); }
+  & .card-item > .anki { top: 8px; right: 8px; }
+  & .graph-view { border-width: 0; border-radius: 0; }
+
+  /* As faces encostam uma na outra, sem caixas */
+  & .editor { border-top: 0; }
+  & .sides { gap: 0; margin: 0 calc(var(--pad) * -1); padding: 0; border-top: 1px solid var(--line); }
+  & .side { border-width: 0 0 1px; border-radius: 0; }
+  & .side:last-child { border-bottom: 0; }
+  & .side:focus-within { border-color: var(--line); }
+  & .side-body textarea { font-size: 14px; }
+}

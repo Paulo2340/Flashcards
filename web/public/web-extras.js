@@ -86,7 +86,7 @@
   btn.className = 'btn';
   btn.id = 'btnData';
   btn.title = 'Backup, importação e lixeira';
-  btn.innerHTML = '<span data-icon="file"></span><span class="web-label">Dados</span>';
+  btn.innerHTML = '<span data-icon="file"></span><span class="lbl">Dados</span>';
   btn.setAttribute('aria-label', 'Dados e backup');
   if (typeof uiIcon === 'function') btn.querySelector('[data-icon]').innerHTML = uiIcon('file'); // eslint-disable-line no-undef
   settings.parentNode.insertBefore(btn, settings);
@@ -107,14 +107,14 @@
     accBtn.classList.toggle('hidden', !st.enabled);
     if (!st.user) {
       accBtn.dataset.state = 'off';
-      accBtn.innerHTML = CLOUD_ICON + '<span class="web-label">Entrar</span>';
+      accBtn.innerHTML = CLOUD_ICON + '<span class="lbl">Entrar</span>';
       accBtn.setAttribute('aria-label', 'Entrar');
       accBtn.title = 'Entrar para sincronizar os cartões entre aparelhos';
       return;
     }
     accBtn.dataset.state = st.state;
     const pending = st.pending && st.state !== 'syncing' ? ` (${st.pending})` : '';
-    accBtn.innerHTML = (st.state === 'syncing' ? SYNC_ICON : CLOUD_ICON) + `<span class="web-label">${LABEL[st.state] || 'Conta'}${pending}</span>`;
+    accBtn.innerHTML = (st.state === 'syncing' ? SYNC_ICON : CLOUD_ICON) + `<span class="lbl">${LABEL[st.state] || 'Conta'}${pending}</span>`;
     accBtn.setAttribute('aria-label', (LABEL[st.state] || 'Conta') + pending);
     accBtn.title = `${st.user.email}` + (st.error ? `\n${st.error}` : '') + (st.lastSync ? `\nÚltima sincronização: ${fmtDate(st.lastSync)}` : '');
   }

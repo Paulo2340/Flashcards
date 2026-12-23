@@ -169,7 +169,7 @@ async function verify(win) {
   await waitFor(`!$('modalBackdrop').classList.contains('hidden')`);
   await run(`$('sAppearance').value='classic'; $('sTheme').value='light'; $('modalActions').querySelector('.primary').click()`);
   await waitFor(`document.documentElement.dataset.appearance==='classic'`);
-  assert.equal(await run(`$('appearanceStyles').disabled`), true);
+  assert.equal(await run(`getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()`), '#f6f5f2');
   metrics.classic = await capture('classic', 1400, 880);
   checks++;
   await run(`void openSettings()`);

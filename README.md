@@ -9,7 +9,10 @@ Edição atual: **Flashcards Menta 1.4.0** — fundo grafite, destaques verde-me
 ```
 src/
 ├── main/        processo principal do Electron (janela, vault, AnkiConnect)
-├── renderer/    interface (HTML, CSS, JS)
+├── renderer/    interface
+│   ├── index.html
+│   ├── js/      um arquivo por assunto (pastas, cartões, editor, revisão, grafo…)
+│   └── styles/  cores e medidas em tokens.css; um arquivo por área da tela
 ├── shared/      renderização de Markdown + KaTeX
 └── preload.js   ponte segura entre main e renderer
 scripts/         ícone, testes e verificações da interface
@@ -101,7 +104,7 @@ Cartões já sincronizados ficam registrados em `_anki.json` (pelo `id`); reenvi
 
 ## Revisar com o Anki
 
-Botão **Revisar (Anki)** (ou menu Anki › Revisar cartões pendentes):
+Botão **Revisar** (ou menu Anki › Revisar cartões pendentes):
 
 1. Escolha o baralho. A lista mostra, como no Anki, quantos cartões **novos**, **em aprendizado** e **para revisar** há hoje.
 2. O programa busca no Anki os cartões vencidos (e os novos, até o limite diário do baralho, se marcado).

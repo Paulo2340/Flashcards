@@ -177,7 +177,7 @@ function pickFiles({ accept = '', multiple = false, directory = false } = {}) {
 }
 
 async function chooseImportSource() {
-  // modal() e confirmBox() são funções globais de app.js
+  // modal() e confirmBox() são funções globais de src/renderer/js/dialogs.js
   const choice = await window.modal({
     title: 'Importar um vault',
     body: `<p>Escolha a pasta do vault do app desktop (a que tem as subpastas e a pasta <code>media</code>)
