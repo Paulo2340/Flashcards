@@ -2,7 +2,7 @@
 
 Programa de desktop (Windows) para criar flashcards em Markdown com fórmulas LaTeX e imagens, guardados num **vault** de arquivos `.md` e sincronizados com o Anki.
 
-Edição atual: **Flashcards Menta 1.4.0** — fundo grafite, destaques verde-menta, três painéis, editor com frente e verso, **Mapas** mentais e a aba **Grafo**. Os temas clássico, claro, escuro e seguindo o Windows ficam em **Configurações → Aparência**.
+Edição atual: **Flashcards Menta 1.5.0** — fundo grafite, destaques verde-menta, três painéis, editor com frente e verso, **Mapas** mentais e a aba **Grafo**. Os temas clássico, claro, escuro e seguindo o Windows ficam em **Configurações → Aparência**.
 
 ## Estrutura do projeto
 

@@ -1,7 +1,7 @@
 {
   "name": "flashcards-vault",
   "productName": "Flashcards Menta",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Criador de flashcards em Markdown com LaTeX, imagens, vault local e sincronização com o Anki",
   "main": "src/main/main.js",
   "author": "Flashcards",
