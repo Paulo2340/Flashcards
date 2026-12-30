@@ -1,4 +1,4 @@
-/* global api, $, esc, state, attempt, toast, renderMd, folderLabel, findNode, refreshTree, openCard, flushSave, updateCrumbs */
+/* global api, $, esc, state, attempt, toast, renderMd, folderLabel, findNode, refreshTree, openCard, flushSave, updateCrumbs, refreshMapsPane, showFlashcard, addCardsToMap */
 // Coluna do meio: lista de cartões e busca.
 'use strict';
 
@@ -12,6 +12,7 @@ async function reloadList() {
     $('listTitle').textContent = state.folder ? state.folder.split('/').pop() : 'Todos os assuntos';
   }
   renderList();
+  if (state.view === 'maps') await attempt(refreshMapsPane);
   $('listTitle').title = !state.searchQuery && state.folder ? folderLabel(state.folder) : $('listTitle').textContent;
 }
 
@@ -48,9 +49,18 @@ function renderCardItem(c, showFolder) {
   el.innerHTML = (c.ankiId ? '<span class="anki" title="Sincronizado com o Anki"><span class="anki-dot"></span></span>' : '')
     + `<div class="md">${renderMd(c.front, c.folder)}</div>`
     + (meta.length ? `<div class="meta">${meta.join('')}</div>` : '');
-  el.addEventListener('click', () => openCard(c.path));
+  // Em Mapas, clicar mostra o flashcard e o botão coloca o cartão no mapa
+  const inMaps = state.view === 'maps';
+  const open = () => (inMaps ? showFlashcard(c) : openCard(c.path));
+  if (inMaps) {
+    const add = document.createElement('button');
+    add.className = 'btn icon small map-add hidden';
+    add.addEventListener('click', (e) => { e.stopPropagation(); addCardsToMap([c]); });
+    el.appendChild(add);
+  }
+  el.addEventListener('click', open);
   el.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(c.path); }
+    if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); }
   });
   el.addEventListener('dragstart', (e) => {
     e.dataTransfer.setData('application/x-card', c.path);

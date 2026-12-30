@@ -7,9 +7,12 @@ async function startStudy() {
   await flushSave();
   const cards = state.cards.filter((c) => c.front.trim() || c.back.trim());
   if (!cards.length) return toast('Não há cartões nesta pasta para estudar.');
-  study.list = cards.slice().sort(() => Math.random() - 0.5);
+  runStudy(cards.slice().sort(() => Math.random() - 0.5), state.searchQuery ? `Busca: ${state.searchQuery}` : folderLabel(state.folder));
+}
+function runStudy(cards, title) {
+  study.list = cards;
   study.i = 0;
-  $('studyTitle').textContent = state.searchQuery ? `Busca: ${state.searchQuery}` : folderLabel(state.folder);
+  $('studyTitle').textContent = title;
   $('study').classList.remove('hidden');
   showStudyCard();
 }

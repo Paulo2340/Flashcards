@@ -1,4 +1,4 @@
-/* global api, iconPaths, state, $, esc, store, renderMd, folderLabel, selectFolder, openCard, attempt */
+/* global api, iconPaths, state, $, esc, store, renderMd, folderLabel, selectFolder, openCard, attempt, setView */
 'use strict';
 
 // ---------- Aba "Grafo": pastas e cartões como uma rede de nós ----------
@@ -750,36 +750,25 @@ function bindGraphControls() {
   $('graphFit').onclick = () => fitGraph();
 }
 
-// ---------- Troca de abas ----------
-function setView(view) {
-  const toGraph = view === 'graph';
-  graph.active = toGraph;
-  $('app').classList.toggle('view-graph', toGraph);
-  $('graphView').classList.toggle('hidden', !toGraph);
-  for (const b of document.querySelectorAll('#viewTabs [data-view]')) {
-    const on = b.dataset.view === view;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-selected', String(on));
-  }
-  $('searchInput').placeholder = toGraph ? 'Destacar no grafo (Ctrl+F)' : 'Buscar em todos os cartões (Ctrl+F)';
-  store.set('view', view);
-  if (toGraph) {
-    readGraphColors();
-    graph.query = $('searchInput').value;
-    resizeGraph();
-    attempt(loadGraphData);
-  } else {
-    cancelAnimationFrame(graph.raf);
-    graph.raf = 0;
-    if (graph.query && state.searchQuery !== graph.query.trim()) {
-      // leva o destaque do grafo para a busca da lista
-      $('searchInput').dispatchEvent(new Event('input'));
-    }
+// ---------- Entrar e sair da aba (setView em views.js) ----------
+function enterGraph() {
+  graph.active = true;
+  readGraphColors();
+  graph.query = $('searchInput').value;
+  resizeGraph();
+  attempt(loadGraphData);
+}
+function leaveGraph() {
+  graph.active = false;
+  cancelAnimationFrame(graph.raf);
+  graph.raf = 0;
+  if (graph.query && state.searchQuery !== graph.query.trim()) {
+    // leva o destaque do grafo para a busca da lista
+    $('searchInput').dispatchEvent(new Event('input'));
   }
 }
 
 function bindGraph() {
-  for (const b of document.querySelectorAll('#viewTabs [data-view]')) b.onclick = () => setView(b.dataset.view);
   bindGraphCanvas();
   bindGraphControls();
   $('searchInput').addEventListener('input', () => {

@@ -201,7 +201,7 @@ async function chooseImportSource() {
 }
 
 async function hasCards() {
-  return !!vault && memfs.listFiles(VAULT_ROOT).some((f) => f.path.endsWith('.md') && !f.path.startsWith(TRASH_DIR + '/'));
+  return !!vault && memfs.listFiles(VAULT_ROOT).some((f) => /\.(md|mapa\.json)$/i.test(f.path) && !f.path.startsWith(TRASH_DIR + '/'));
 }
 
 // ---------- Anki ----------
@@ -274,6 +274,18 @@ const api = {
   }),
   search: call((q) => requireVault().search(q || '')),
 
+  listMaps: call((folder) => requireVault().listMaps(folder || '')),
+  readMap: call((rel) => requireVault().readMap(rel)),
+  createMap: call((folder, name, data) => requireVault().createMap(folder || '', name, data)),
+  saveMap: call((rel, data) => requireVault().saveMap(rel, data)),
+  renameMap: call((rel, name) => requireVault().renameMap(rel, name)),
+  moveMap: call((rel, dest) => requireVault().moveMap(rel, dest || '')),
+  deleteMap: call(async (rel) => {
+    requireVault().mapAbs(rel); // recusa o que não é mapa
+    await moveToTrash(rel);
+    return true;
+  }),
+
   pickImages: call(async () => {
     const list = await pickFiles({ accept: 'image/*', multiple: true });
     const names = [];
@@ -327,7 +339,7 @@ const api = {
         name: vaultName,
         cards: all.filter((f) => !isTrash(f) && f.path.endsWith('.md')).length,
         images: all.filter((f) => !isTrash(f) && f.path.startsWith(ASSETS_DIR + '/')).length,
-        trash: all.filter((f) => isTrash(f) && f.path.endsWith('.md')).length,
+        trash: all.filter((f) => isTrash(f) && /\.(md|mapa\.json)$/i.test(f.path)).length,
         usage: est ? est.usage : null,
         quota: est ? est.quota : null,
         persisted,

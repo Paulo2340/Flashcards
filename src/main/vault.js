@@ -28,6 +28,7 @@ const path = require('path');
 const crypto = require('crypto');
 const yaml = require('js-yaml');
 const { ASSETS_DIR } = require('../shared/markdown');
+const { MAP_EXT, isMapFile, parseMap, serializeMap } = require('./mindmap');
 
 const ANKI_MAP_FILE = '_anki.json';
 const FM_RE = /^﻿?---\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/;
@@ -209,16 +210,20 @@ class Vault {
       const entries = await fsp.readdir(absDir, { withFileTypes: true }).catch(() => []);
       const children = [];
       let count = 0;
+      let maps = 0;
       for (const e of entries) {
         if (e.isDirectory() && !Vault.isHidden(e.name)) {
           children.push(await walk(path.join(absDir, e.name)));
         } else if (e.isFile() && e.name.toLowerCase().endsWith('.md') && !Vault.isHidden(e.name)) {
           count++;
+        } else if (e.isFile() && isMapFile(e.name) && !Vault.isHidden(e.name)) {
+          maps++;
         }
       }
       children.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }));
       const total = count + children.reduce((s, c) => s + c.total, 0);
-      return { name: path.basename(absDir), path: this.rel(absDir), count, total, children };
+      const totalMaps = maps + children.reduce((s, c) => s + c.totalMaps, 0);
+      return { name: path.basename(absDir), path: this.rel(absDir), count, total, totalMaps, children };
     };
     const t = await walk(this.root);
     t.name = path.basename(this.root);
@@ -286,6 +291,12 @@ class Vault {
     for (const c of cards) {
       if (c.id !== null) { maxId = Math.max(maxId, c.id); ids.add(c.id); }
       if (c.uid) uids.set(c.uid, (uids.get(c.uid) || 0) + 1);
+    }
+    // Cartões excluídos que ainda estão num mapa: não reutiliza o número, senão o mapa
+    // passaria a mostrar o cartão novo no lugar do antigo.
+    for (const f of await this.listMapFiles()) {
+      const map = await this.readMap(f).catch(() => null);
+      for (const n of map ? map.data.nodes : []) if (n.type === 'card') maxId = Math.max(maxId, n.card);
     }
     let uid = null;
     let best = 0;
@@ -389,6 +400,91 @@ class Vault {
   async moveCard(rel, destFolderRel) {
     const saved = await this.saveCard({ path: rel, folder: destFolderRel || '' });
     return saved.path;
+  }
+
+  // ---------- Mapas mentais (<nome>.mapa.json; formato em mindmap.js) ----------
+  async listMapFiles(folderRel = '') {
+    const out = [];
+    for (const folder of await this.allFolders(folderRel)) {
+      const entries = await fsp.readdir(this.abs(folder), { withFileTypes: true }).catch(() => []);
+      for (const e of entries) {
+        if (e.isFile() && isMapFile(e.name) && !Vault.isHidden(e.name)) out.push(folder ? `${folder}/${e.name}` : e.name);
+      }
+    }
+    return out;
+  }
+
+  // Caminho de um mapa; recusa qualquer outro tipo de arquivo
+  mapAbs(rel) {
+    if (!isMapFile(String(rel || ''))) throw new Error('Não é um mapa mental: ' + rel);
+    return this.abs(rel);
+  }
+
+  mapTarget(folderRel, name) {
+    const n = sanitizeName(name);
+    if (!n || Vault.isHidden(n)) throw new Error('Nome de mapa inválido');
+    return path.join(this.abs(folderRel), n + MAP_EXT);
+  }
+
+  async readMap(rel) {
+    const abs = this.mapAbs(rel);
+    const [text, st] = await Promise.all([fsp.readFile(abs, 'utf8'), fsp.stat(abs)]);
+    const dir = path.posix.dirname(rel);
+    return {
+      path: rel,
+      folder: dir === '.' ? '' : dir,
+      name: path.posix.basename(rel).slice(0, -MAP_EXT.length),
+      mtime: st.mtimeMs,
+      data: parseMap(text),
+    };
+  }
+
+  // Resumo dos mapas da pasta e das subpastas; os danificados aparecem com broken = true
+  async listMaps(folderRel = '') {
+    const files = await this.listMapFiles(folderRel);
+    const maps = await Promise.all(files.map(async (rel) => {
+      const dir = path.posix.dirname(rel);
+      const info = { path: rel, folder: dir === '.' ? '' : dir, name: path.posix.basename(rel).slice(0, -MAP_EXT.length), cards: 0, links: 0, broken: false };
+      try {
+        const { data } = await this.readMap(rel);
+        info.cards = data.nodes.filter((n) => n.type === 'card').length;
+        info.links = data.links.length;
+      } catch (_) { info.broken = true; }
+      return info;
+    }));
+    return maps.sort((a, b) => a.folder.localeCompare(b.folder, 'pt-BR') || a.name.localeCompare(b.name, 'pt-BR', { numeric: true }));
+  }
+
+  async createMap(folderRel, name, data) {
+    const abs = this.mapTarget(folderRel, name);
+    if (fs.existsSync(abs)) throw new Error('Já existe um mapa com esse nome nesta pasta');
+    await fsp.mkdir(path.dirname(abs), { recursive: true });
+    await fsp.writeFile(abs, serializeMap(data), 'utf8');
+    return this.readMap(this.rel(abs));
+  }
+
+  // Só grava em mapas que existem: um mapa excluído por fora não volta sozinho
+  async saveMap(rel, data) {
+    const abs = this.mapAbs(rel);
+    if (!fs.existsSync(abs)) throw new Error('Este mapa não existe mais no vault');
+    await fsp.writeFile(abs, serializeMap(data), 'utf8');
+    return { path: rel, mtime: (await fsp.stat(abs)).mtimeMs };
+  }
+
+  async relocateMap(rel, dest) {
+    const abs = this.mapAbs(rel);
+    if (dest === abs) return rel;
+    if (fs.existsSync(dest) && dest.toLowerCase() !== abs.toLowerCase()) throw new Error('Já existe um mapa com esse nome nesta pasta');
+    await fsp.rename(abs, dest);
+    return this.rel(dest);
+  }
+
+  async renameMap(rel, name) {
+    return this.relocateMap(rel, this.mapTarget(path.posix.dirname(rel), name));
+  }
+
+  async moveMap(rel, destFolderRel) {
+    return this.relocateMap(rel, path.join(this.abs(destFolderRel), path.posix.basename(rel)));
   }
 
   // Salva imagem em media/img_<hash>.<ext>; retorna o caminho relativo ao vault

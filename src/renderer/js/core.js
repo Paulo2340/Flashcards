@@ -22,6 +22,7 @@ const state = {
   saveChain: Promise.resolve(),
   lastTextarea: null,
   mode: 'split',
+  view: 'cards', // aba do topo: cards | maps | graph
 };
 
 function renderMd(text, cardDir) {

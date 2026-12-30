@@ -50,6 +50,8 @@
   --shadow: 0 14px 38px #0006;
   --veil: rgba(8, 13, 17, .6);
   --wave-opacity: .8;
+  --tint-bg: 30% 24%;
+  --tint-line: 60% 64%;
   color-scheme: dark;
 }
 :root[data-appearance="mint"][data-theme="light"] {
@@ -76,6 +78,8 @@
   --shadow: 0 14px 38px #213f2926;
   --veil: rgba(28, 48, 40, .38);
   --wave-opacity: .75;
+  --tint-bg: 60% 93%;
+  --tint-line: 50% 44%;
   color-scheme: light;
 }
 
@@ -103,6 +107,8 @@
   --c-review: #5fbf82;
   --shadow: 0 10px 30px rgba(0, 0, 0, .5);
   --veil: rgba(10, 12, 15, .55);
+  --tint-bg: 30% 24%;
+  --tint-line: 60% 64%;
   color-scheme: dark;
 }
 :root[data-appearance="classic"][data-theme="light"] {
@@ -128,5 +134,7 @@
   --c-review: #2d7a48;
   --shadow: 0 10px 30px rgba(20, 20, 25, .14);
   --veil: rgba(10, 12, 15, .45);
+  --tint-bg: 60% 93%;
+  --tint-line: 50% 44%;
   color-scheme: light;
 }

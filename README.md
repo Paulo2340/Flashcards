@@ -2,7 +2,7 @@
 
 Programa de desktop (Windows) para criar flashcards em Markdown com fórmulas LaTeX e imagens, guardados num **vault** de arquivos `.md` e sincronizados com o Anki.
 
-Edição atual: **Flashcards Menta 1.4.0** — fundo grafite, destaques verde-menta, três painéis, editor com frente e verso e a nova aba **Grafo**. Os temas clássico, claro, escuro e seguindo o Windows ficam em **Configurações → Aparência**.
+Edição atual: **Flashcards Menta 1.4.0** — fundo grafite, destaques verde-menta, três painéis, editor com frente e verso, **Mapas** mentais e a aba **Grafo**. Os temas clássico, claro, escuro e seguindo o Windows ficam em **Configurações → Aparência**.
 
 ## Estrutura do projeto
 
@@ -11,7 +11,7 @@ src/
 ├── main/        processo principal do Electron (janela, vault, AnkiConnect)
 ├── renderer/    interface
 │   ├── index.html
-│   ├── js/      um arquivo por assunto (pastas, cartões, editor, revisão, grafo…)
+│   ├── js/      um arquivo por assunto (pastas, cartões, editor, revisão, mapas, grafo…)
 │   └── styles/  cores e medidas em tokens.css; um arquivo por área da tela
 ├── shared/      renderização de Markdown + KaTeX
 └── preload.js   ponte segura entre main e renderer
@@ -39,6 +39,7 @@ Flashcards/
 ├── media/                   imagens (img_<hash>.png)
 ├── _anki.json               vínculo cartão ↔ nota do Anki (criado pelo programa)
 ├── Probabilidade/
+│   ├── Visão geral.mapa.json   mapa mental
 │   ├── Eventos e Probabilidades/
 │   │   └── Defina o que é probabilidade condicional [332].md
 │   └── Qual a definição de probabilidade segundo Bayes [308].md
@@ -81,6 +82,22 @@ Alterações feitas por fora aparecem quando você volta para a janela do progra
 - Erros de LaTeX aparecem em vermelho na pré-visualização
 - Imagens: botão **Imagem**, colar (Ctrl+V) ou arrastar o arquivo para o texto; ficam em `media/` e são referenciadas como `![](media/img_xxx.png)`
 - Atalhos: Ctrl+N (novo cartão), Ctrl+F (buscar), Ctrl+G (alternar para o grafo), Ctrl+B/I, Ctrl+M (fórmula), Ctrl+Shift+M (fórmula em bloco)
+
+## Mapas mentais
+
+A aba **Mapas** organiza os cartões em mapas mentais. Cada mapa tem um nome e fica guardado numa pasta, como um arquivo `<nome>.mapa.json`; a lista mostra os da pasta selecionada e das subpastas.
+
+- **Novo mapa** cria um mapa na pasta selecionada. Arraste um mapa para outra pasta para movê-lo.
+- **Colocar cartões:** arraste da lista para o mapa, use o **+** do cartão ou arraste uma pasta inteira. **Cartão** cria um cartão novo já no mapa.
+- **Ligar:** passe o mouse num nó e puxe uma das bolinhas até outro nó. Dê um nome à ligação e escolha o sentido da seta; clique na ligação para mudar depois.
+- **Clique num nó** para abrir o flashcard, ver a resposta e seguir para os cartões ligados a ele.
+- **Nota** (ou duplo clique no fundo) coloca um texto livre, com Markdown e fórmulas. Cada nó pode ter uma cor.
+- **Estudar** folheia os cartões seguindo as ligações. **Testar** esconde o nome das ligações para você tentar lembrar.
+- **Organizar** arruma os nós sozinho.
+- A busca do topo filtra a lista e apaga no mapa o que não combina.
+- Atalhos: Ctrl+Z / Ctrl+Y (desfazer e refazer), Shift+arrastar (selecionar vários), Delete (tirar do mapa), L (ligar), setas (mover), Ctrl+N (novo cartão no mapa).
+
+O mapa guarda só o `id` dos cartões: renomear, editar ou mover um cartão não desfaz o mapa, e tirar um cartão do mapa não o apaga da pasta.
 
 ## Grafo
 

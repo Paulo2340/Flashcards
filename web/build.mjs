@@ -97,6 +97,7 @@ const webTrash = ['para a Lixeira do Windows.', 'para a Lixeira (botão Dados, n
 patchScript('main.js', [["info.root + '\\n(clique para abrir no Explorer)'", 'info.root']]);
 patchScript('folders.js', [webTrash]);
 patchScript('editor.js', [webTrash]);
+patchScript('maps.js', [webTrash]);
 patchScript('settings.js', [
   ['Seguir o Windows', 'Seguir o sistema'],
   ['<label for="sVault">Pasta do vault</label>', '<label for="sVault">Vault</label>'],

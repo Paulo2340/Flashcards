@@ -31,6 +31,14 @@ contextBridge.exposeInMainWorld('api', {
   deleteFolder: (rel) => invoke('vault:deleteFolder', rel),
   search: (q) => invoke('vault:search', q),
 
+  listMaps: (folder) => invoke('map:list', folder),
+  readMap: (rel) => invoke('map:read', rel),
+  createMap: (folder, name, data) => invoke('map:create', folder, name, data),
+  saveMap: (rel, data) => invoke('map:save', rel, data),
+  renameMap: (rel, name) => invoke('map:rename', rel, name),
+  moveMap: (rel, dest) => invoke('map:move', rel, dest),
+  deleteMap: (rel) => invoke('map:delete', rel),
+
   pickImages: () => invoke('image:pick'),
   saveImage: (name, bytes) => invoke('image:save', name, bytes),
 

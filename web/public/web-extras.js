@@ -66,7 +66,7 @@
     wrap.querySelector('#wImport').onclick = () => { close(); importVault(); };
     wrap.querySelector('#wTrash').onclick = async () => {
       close();
-      const ok = await confirmBox('Esvaziar lixeira', `Os <b>${info.trash}</b> cartão(ões) excluídos serão apagados de vez. Isso não pode ser desfeito.`, 'Apagar de vez', true);
+      const ok = await confirmBox('Esvaziar lixeira', `Os <b>${info.trash}</b> cartão(ões) e mapa(s) excluídos serão apagados de vez. Isso não pode ser desfeito.`, 'Apagar de vez', true);
       if (ok && (await attempt(() => api.web.emptyTrash())) !== undefined) toast('Lixeira esvaziada');
     };
     const persistBtn = wrap.querySelector('#wPersist');

@@ -27,7 +27,9 @@ async function showApp() {
   await refreshTree();
   if (!findNode(state.tree, state.folder)) state.folder = '';
   await selectFolder(state.folder);
-  if (store.get('view', 'cards') === 'graph') setView('graph');
+  if (maps.open) closeMap(); // era do vault anterior
+  const view = store.get('view', 'cards');
+  if (view !== 'cards') setView(view);
 }
 
 function bind() {
@@ -120,12 +122,13 @@ function bind() {
       if (e.key === 'Escape' && $('modalActions').children.length) closeModal(null);
       return;
     }
+    const editing = state.card && state.view === 'cards';
     if (ctrl && e.key.toLowerCase() === 'n') { e.preventDefault(); newCard(); }
     else if (ctrl && e.key.toLowerCase() === 'f') { e.preventDefault(); $('searchInput').focus(); $('searchInput').select(); }
     else if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); flushSave(); }
-    else if (ctrl && e.key.toLowerCase() === 'b' && state.card) { e.preventDefault(); insertAt(activeTextarea(), '**', '**', 'texto'); }
-    else if (ctrl && e.key.toLowerCase() === 'i' && state.card) { e.preventDefault(); insertAt(activeTextarea(), '*', '*', 'texto'); }
-    else if (ctrl && e.key.toLowerCase() === 'm' && state.card) { e.preventDefault(); insertSnippet(e.shiftKey ? 'block-math' : 'inline-math'); }
+    else if (ctrl && e.key.toLowerCase() === 'b' && editing) { e.preventDefault(); insertAt(activeTextarea(), '**', '**', 'texto'); }
+    else if (ctrl && e.key.toLowerCase() === 'i' && editing) { e.preventDefault(); insertAt(activeTextarea(), '*', '*', 'texto'); }
+    else if (ctrl && e.key.toLowerCase() === 'm' && editing) { e.preventDefault(); insertSnippet(e.shiftKey ? 'block-math' : 'inline-math'); }
     else if (e.key === 'Escape' && document.activeElement === $('searchInput')) { $('searchInput').value = ''; onSearch(); }
   });
 

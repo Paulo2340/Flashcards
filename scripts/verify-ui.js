@@ -137,6 +137,40 @@ async function verify(win) {
   await run(`closeStudy()`);
   checks += 2;
 
+  // Aba Mapas: criar, colocar cartões, ligar, nomear, desfazer, organizar e reabrir do disco.
+  await run(`setView('maps')`);
+  await run(`void newMap()`);
+  await waitFor(`!$('modalBackdrop').classList.contains('hidden')`);
+  await run(`$('promptInput').value='Mapa de teste'; $('modalActions').querySelector('.primary').click()`);
+  await waitFor(`maps.open && maps.open.name==='Mapa de teste' && maps.list.length===1`);
+  assert.equal(await run(`maps.open.folder`), folder);
+  await run(`addManyToMap(state.cards)`);
+  assert.equal(await run(`maps.open.data.nodes.length === state.cards.length && $('mapNodes').querySelectorAll('.katex').length > 0`), true);
+  await run(`(() => { const ids = maps.open.data.nodes.map((n) => n.id); for (let i = 1; i < 6; i++) { connectMapNodes(ids[i < 4 ? 0 : 1], ids[i]); $('mapLinkLabel').value = 'ligação ' + i; $('mapLinkLabel').dispatchEvent(new Event('input')); closeLinkBox(); } arrangeMap(); })()`);
+  assert.equal(await run(`maps.open.data.links.length`), 5);
+  await run(`undoMap(); undoMap(); undoMap()`);
+  assert.equal(await run(`maps.open.data.links.length`), 4);
+  await run(`redoMap(); redoMap(); redoMap(); flushMap()`);
+  assert.equal(await run(`(async () => JSON.stringify((await api.readMap(maps.open.path)).data.links.map((l) => l.label)))()`), JSON.stringify([1, 2, 3, 4, 5].map((i) => 'ligação ' + i)));
+  metrics.map = await capture('map', 1400, 880);
+  metrics.mapMinimum = await capture('map-minimum', 900, 560);
+  win.setContentSize(1400, 880);
+  await run(`void openMapNode(maps.open.data.nodes[0].id)`);
+  await waitFor(`!!document.querySelector('.map-card')`);
+  await run(`$('modalActions').querySelector('.primary').click()`);
+  metrics.mapCard = await capture('map-card', 1400, 880);
+  assert.equal(await run(`document.querySelectorAll('.map-card-links button').length`), 3);
+  await run(`closeModal(null)`);
+  await run(`void renameMap(maps.list[0])`);
+  await waitFor(`!$('modalBackdrop').classList.contains('hidden')`);
+  await run(`$('promptInput').value='Mapa renomeado'; $('modalActions').querySelector('.primary').click()`);
+  await waitFor(`maps.open.name==='Mapa renomeado' && maps.list[0].name==='Mapa renomeado'`);
+  assert.equal(fs.existsSync(path.join(vaultPath, folder, 'Mapa renomeado.mapa.json')), true);
+  await run(`(async () => { const c = state.cards.find((x) => x.front.includes('distributiva')); await api.saveCard({ path: c.path, front: 'Frente nova' }); await reloadList(); })()`);
+  assert.equal(await run(`maps.open.data.nodes.some((n) => nodeTitle(n) === 'Frente nova')`), true, 'o mapa acompanha o cartão renomeado');
+  await run(`setView('cards')`);
+  checks += 8;
+
   // Aba Grafo: pastas e cartões viram nós; clicar num cartão abre o painel e o editor.
   await run(`setView('graph')`);
   await waitFor(`graph.nodes.length > 0 && graph.nodes.some(n => n.kind === 'card')`);

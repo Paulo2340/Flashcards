@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles/editor.css">
   <link rel="stylesheet" href="styles/study.css">
   <link rel="stylesheet" href="styles/graph.css">
+  <link rel="stylesheet" href="styles/maps.css">
   <link rel="stylesheet" href="styles/classic.css">
 </head>
 <body>
@@ -36,6 +37,7 @@
       <div class="vault-name brand" id="vaultName" role="button" tabindex="0" aria-label="Abrir pasta do vault" title="Abrir pasta do vault"><span class="brand-mark" data-icon="cards"></span><span>Flashcards</span></div>
       <div class="view-tabs seg" id="viewTabs" role="tablist" aria-label="Visualização">
         <button role="tab" data-view="cards" class="on" aria-selected="true" aria-label="Cartões" title="Pastas e editor de cartões"><span data-icon="cards"></span><span class="lbl">Cartões</span></button>
+        <button role="tab" data-view="maps" aria-selected="false" aria-label="Mapas" title="Mapas mentais com os seus cartões"><span data-icon="map"></span><span class="lbl">Mapas</span></button>
         <button role="tab" data-view="graph" aria-selected="false" aria-label="Grafo" title="Grafo das pastas e cartões (Ctrl+G)"><span data-icon="graph"></span><span class="lbl">Grafo</span></button>
       </div>
       <div class="search">
@@ -72,6 +74,13 @@
     </aside>
 
     <section class="cardlist">
+      <div class="maps-pane">
+        <div class="pane-head">
+          <span>Mapas mentais</span>
+          <button class="btn primary small" id="btnNewMap" title="Novo mapa mental nesta pasta"><span data-icon="plus"></span>Novo mapa</button>
+        </div>
+        <div class="map-list" id="mapList"></div>
+      </div>
       <div class="pane-head">
         <span id="listTitle" title="Cartões">Cartões</span>
         <button class="btn primary small" id="btnNewCard" title="Novo cartão (Ctrl+N)"><span data-icon="plus"></span>Novo cartão</button>
@@ -137,6 +146,63 @@
         </div>
       </div>
     </main>
+
+    <!-- Mapas mentais -->
+    <section class="map-view hidden" id="mapView" aria-label="Mapa mental">
+      <div class="map-head">
+        <button class="btn icon quiet" id="mapFull"><span data-icon="sidebar"></span></button>
+        <button class="map-name" id="mapName" title="Renomear mapa"></button>
+        <span class="save-state" id="mapSaveState" role="status"></span>
+        <div class="map-tools" id="mapTools">
+          <button class="btn small" id="mapAddCard" title="Criar um cartão e colocar no mapa (Ctrl+N)" aria-label="Novo cartão no mapa"><span data-icon="cards"></span><span class="lbl">Cartão</span></button>
+          <button class="btn small" id="mapAddNote" title="Adicionar uma nota (ou duplo clique no fundo)" aria-label="Nova nota"><span data-icon="note"></span><span class="lbl">Nota</span></button>
+          <button class="btn small" id="mapStudy" title="Folhear os cartões seguindo as ligações" aria-label="Estudar o mapa"><span data-icon="book"></span><span class="lbl">Estudar</span></button>
+          <button class="btn small" id="mapQuiz" title="Esconder o nome das ligações para testar a memória" aria-label="Testar as ligações" aria-pressed="false"><span data-icon="quiz"></span><span class="lbl">Testar</span></button>
+          <button class="btn small" id="mapArrange" title="Organizar os nós automaticamente" aria-label="Organizar"><span data-icon="arrange"></span><span class="lbl">Organizar</span></button>
+          <button class="btn icon small quiet" id="mapUndo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><span data-icon="undo"></span></button>
+          <button class="btn icon small quiet" id="mapRedo" title="Refazer (Ctrl+Y)" aria-label="Refazer"><span data-icon="redo"></span></button>
+        </div>
+      </div>
+      <div class="map-body">
+        <div class="map-stage" id="mapStage">
+          <div class="map-world" id="mapWorld">
+            <svg class="map-links" id="mapLinks" aria-hidden="true"><path id="mapDraft" class="draft"/></svg>
+            <div id="mapLabels"></div>
+            <div id="mapNodes"></div>
+          </div>
+          <div class="map-box hidden" id="mapBox"></div>
+        </div>
+        <div class="map-hint" id="mapHint" role="status"></div>
+        <div class="map-empty hidden" id="mapEmpty">
+          <p>Arraste cartões da lista para cá, ou uma pasta inteira.</p>
+          <p class="muted">Depois, puxe uma linha das bolinhas de um cartão até outro e dê um nome à ligação.</p>
+          <button class="btn" id="mapAddList">Adicionar os cartões da lista</button>
+        </div>
+        <div class="map-empty" id="mapNone">
+          <p>Escolha um mapa na lista ou crie um novo.</p>
+          <p class="muted">Cada mapa fica guardado na pasta selecionada.</p>
+          <button class="btn" id="btnNoneNewMap">Novo mapa</button>
+        </div>
+        <div class="map-link-box hidden" id="mapLinkBox" role="group" aria-label="Editar ligação">
+          <input id="mapLinkLabel" list="mapLinkNames" maxlength="80" aria-label="Nome da ligação" placeholder="Nome da ligação" autocomplete="off">
+          <datalist id="mapLinkNames"></datalist>
+          <div class="map-link-row">
+            <div class="seg" id="mapLinkDir" role="group" aria-label="Sentido da ligação">
+              <button data-dir="none" title="Sem seta" aria-label="Sem seta">—</button>
+              <button data-dir="to" title="Seta num sentido" aria-label="Seta num sentido">→</button>
+              <button data-dir="both" title="Seta nos dois sentidos" aria-label="Seta nos dois sentidos">↔</button>
+            </div>
+            <button class="btn icon small quiet" id="mapLinkSwap" title="Inverter o sentido" aria-label="Inverter o sentido"><span data-icon="swap"></span></button>
+            <button class="btn icon small quiet danger" id="mapLinkDelete" title="Excluir ligação" aria-label="Excluir ligação"><span data-icon="trash"></span></button>
+          </div>
+        </div>
+        <div class="graph-zoom">
+          <button class="btn icon small" id="mapZoomIn" title="Aproximar" aria-label="Aproximar"><span data-icon="plus"></span></button>
+          <button class="btn icon small" id="mapZoomOut" title="Afastar" aria-label="Afastar"><span data-icon="minus"></span></button>
+          <button class="btn icon small" id="mapFit" title="Enquadrar tudo" aria-label="Enquadrar tudo"><span data-icon="fit"></span></button>
+        </div>
+      </div>
+    </section>
 
     <!-- Grafo -->
     <section class="graph-view hidden" id="graphView" aria-label="Grafo de pastas e cartões">
@@ -255,6 +321,9 @@
   <script src="js/anki.js"></script>
   <script src="js/settings.js"></script>
   <script src="js/graph.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/map-canvas.js"></script>
+  <script src="js/views.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

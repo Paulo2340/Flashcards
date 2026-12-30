@@ -1,4 +1,4 @@
-/* global api, uiIcon, $, esc, store, state, attempt, promptText, confirmBox, folderLabel, flushSave, closeEditor, leaveCard, reloadList, moveCardTo */
+/* global api, uiIcon, $, esc, store, state, attempt, promptText, confirmBox, folderLabel, flushSave, closeEditor, leaveCard, reloadList, moveCardTo, moveMapTo, remapOpenMap, maps, closeMap */
 // Coluna da esquerda: árvore de pastas.
 'use strict';
 
@@ -31,16 +31,17 @@ function renderNode(node, depth, isRoot) {
   row.dataset.path = node.path;
   row.tabIndex = 0;
   row.setAttribute('role', 'button');
-  row.setAttribute('aria-label', (isRoot ? 'Todos os assuntos' : node.name) + ', ' + node.total + ' cartões');
+  row.setAttribute('aria-label', (isRoot ? 'Todos os assuntos' : node.name) + ', ' + (state.view === 'maps' ? node.totalMaps + ' mapas' : node.total + ' cartões'));
   row.setAttribute('aria-current', node.path === state.folder ? 'true' : 'false');
   const open = state.expanded.has(node.path) || isRoot;
   const hasKids = node.children.length > 0;
   const name = isRoot ? 'Todos os assuntos' : esc(node.name);
+  const total = state.view === 'maps' ? node.totalMaps : node.total;
   row.innerHTML = `
     <button class="tw ${open ? 'open' : ''}" tabindex="-1" title="${open ? 'Recolher' : 'Expandir'}" ${hasKids && !isRoot ? '' : 'disabled'}>${hasKids && !isRoot ? uiIcon('right') : ''}</button>
     <span class="folder-icon">${uiIcon(isRoot ? 'layers' : 'folder')}</span>
     <span class="nm" title="${name}">${name}</span>
-    <span class="ct">${node.total || ''}</span>
+    <span class="ct">${total || ''}</span>
     <span class="acts">
       ${folderAction('add', isRoot ? 'Nova pasta' : 'Nova subpasta', 'plus')}
       ${isRoot ? '' : folderAction('ren', 'Renomear', 'edit') + folderAction('del', 'Excluir', 'trash')}
@@ -73,7 +74,7 @@ function renderNode(node, depth, isRoot) {
   }
   row.addEventListener('dragover', (e) => {
     const t = e.dataTransfer.types;
-    if (t.includes('application/x-card') || t.includes('application/x-folder')) {
+    if (['application/x-card', 'application/x-folder', 'application/x-map'].some((x) => t.includes(x))) {
       e.preventDefault();
       row.classList.add('drop');
     }
@@ -84,10 +85,13 @@ function renderNode(node, depth, isRoot) {
     row.classList.remove('drop');
     const card = e.dataTransfer.getData('application/x-card');
     const folder = e.dataTransfer.getData('application/x-folder');
-    if (card) await moveCardTo(card, node.path);
+    const map = e.dataTransfer.getData('application/x-map');
+    if (map) await moveMapTo(map, node.path);
+    else if (card) await moveCardTo(card, node.path);
     else if (folder && folder !== node.path) {
       await attempt(async () => {
-        await api.moveFolder(folder, node.path);
+        await flushSave();
+        remapOpenMap(folder, await api.moveFolder(folder, node.path));
         state.expanded.add(node.path);
         await refreshTree();
         await reloadList();
@@ -129,6 +133,7 @@ async function renameFolder(node) {
   await attempt(async () => {
     await flushSave();
     const rel = await api.renameFolder(node.path, name);
+    remapOpenMap(node.path, rel);
     const wasInside = state.folder === node.path || state.folder.startsWith(node.path + '/');
     if (wasInside) state.folder = rel + state.folder.slice(node.path.length);
     if (state.card && (state.card.folder === node.path || state.card.folder.startsWith(node.path + '/'))) {
@@ -143,13 +148,14 @@ async function renameFolder(node) {
 async function deleteFolder(node) {
   const ok = await confirmBox(
     'Excluir pasta',
-    `A pasta <b>${esc(node.name)}</b> e seus <b>${node.total}</b> cartão(ões) serão enviados para a Lixeira do Windows.`,
+    `A pasta <b>${esc(node.name)}</b> e seus <b>${node.total}</b> cartão(ões)${node.totalMaps ? ` e <b>${node.totalMaps}</b> mapa(s)` : ''} serão enviados para a Lixeira do Windows.`,
     'Mover para a Lixeira', true
   );
   if (!ok) return;
   await attempt(async () => {
     await flushSave();
     if (state.card && (state.card.folder === node.path || state.card.folder.startsWith(node.path + '/'))) closeEditor();
+    if (maps.open && maps.open.path.startsWith(node.path + '/')) closeMap();
     await api.deleteFolder(node.path);
     if (state.folder === node.path || state.folder.startsWith(node.path + '/')) state.folder = node.path.split('/').slice(0, -1).join('/');
     await refreshTree();

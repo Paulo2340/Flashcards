@@ -1,4 +1,4 @@
-/* global api, $, esc, state, graph, setView, attempt, toast, confirmBox, renderMd, folderLabel, refreshTree, reloadList, renderList, updateListItem, markActive */
+/* global api, $, esc, state, setView, maps, flushMap, newMapCard, attempt, toast, confirmBox, renderMd, folderLabel, refreshTree, reloadList, renderList, updateListItem, markActive */
 // Editor: abrir, salvar, excluir e pré-visualizar o cartão.
 'use strict';
 
@@ -29,7 +29,7 @@ function updatePreviews() {
 }
 
 async function openCard(path) {
-  if (graph.active) setView('cards');
+  if (state.view !== 'cards') setView('cards');
   if (state.card && state.card.path === path) return;
   await leaveCard();
   const card = await attempt(() => api.readCard(path));
@@ -69,7 +69,8 @@ async function leaveCard() {
 }
 
 async function newCard() {
-  if (graph.active) setView('cards');
+  if (state.view === 'maps' && maps.open) return newMapCard();
+  if (state.view !== 'cards') setView('cards');
   await leaveCard();
   const folder = state.searchQuery ? '' : state.folder;
   if (state.searchQuery) { state.searchQuery = ''; $('searchInput').value = ''; }
@@ -122,9 +123,9 @@ function queueSave() {
   return state.saveChain;
 }
 
-function flushSave() {
-  if (state.saveTimer || state.dirty) return queueSave();
-  return state.saveChain;
+// Salva na hora o que estiver pendente: o cartão e o mapa mental abertos
+async function flushSave() {
+  await Promise.all([state.saveTimer || state.dirty ? queueSave() : state.saveChain, flushMap()]);
 }
 
 async function deleteCurrentCard() {

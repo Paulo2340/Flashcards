@@ -316,6 +316,49 @@ async function main() {
   assert.strictEqual(anki.describeNext({ queue: 2, type: 2, interval: 45 }), 'em 1,5 meses');
   console.log('✓ revisão com o Anki');
 
+  // ---------- Mapas mentais ----------
+  const mv = new Vault(path.join(dir, 'mapas'));
+  await mv.ensure();
+  await mv.createFolder('', 'Bio');
+  const cel1 = await mv.saveCard({ folder: 'Bio', front: 'Célula', back: 'x' });
+  const cel2 = await mv.saveCard({ folder: 'Bio', front: 'Núcleo', back: 'y' });
+  let mm = await mv.createMap('Bio', 'Visão: geral');
+  assert.strictEqual(mm.path, 'Bio/Visão_ geral.mapa.json');
+  await assert.rejects(mv.createMap('Bio', 'Visão: geral'), /Já existe/);
+  await assert.rejects(mv.createMap('Bio', '_oculto'), /inválido/);
+  await mv.saveMap(mm.path, {
+    nodes: [
+      { id: 'a', type: 'card', card: cel1.id, path: cel1.path, title: 'Célula', x: 1.23, y: 0 },
+      { id: 'b', type: 'card', card: cel2.id, path: cel2.path, title: 'Núcleo', x: 300, y: NaN },
+      { id: 'b', type: 'note', text: 'repetido' },
+      { id: 'n', type: 'note', text: 'Nota', x: 0, y: 200, color: 'blue' },
+    ],
+    links: [
+      { id: 'l', from: 'a', to: 'b', label: 'contém', dir: 'to' },
+      { id: 'm', from: 'a', to: 'sumiu', label: '', dir: 'to' },
+      { id: 'k', from: 'a', to: 'a', label: '', dir: 'to' },
+    ],
+  });
+  mm = await mv.readMap(mm.path);
+  assert.deepStrictEqual(mm.data.nodes.map((n) => [n.id, n.x, n.y]), [['a', 1.2, 0], ['b', 300, 0], ['n', 0, 200]]);
+  assert.deepStrictEqual(mm.data.links, [{ id: 'l', from: 'a', to: 'b', label: 'contém', dir: 'to' }]);
+  assert.strictEqual((await mv.listCards('', true)).length, 2, 'mapa não vira cartão');
+  assert.strictEqual((await mv.tree()).children[0].totalMaps, 1);
+  let mapPath = await mv.renameMap(mm.path, 'Resumo');
+  assert.strictEqual(mapPath, 'Bio/Resumo.mapa.json');
+  mapPath = await mv.moveMap(mapPath, '');
+  assert.strictEqual(mapPath, 'Resumo.mapa.json');
+  assert.deepStrictEqual((await mv.listMaps('')).map((x) => [x.name, x.folder, x.cards, x.links]), [['Resumo', '', 2, 1]]);
+  fs.unlinkSync(mv.abs(cel2.path));
+  assert.strictEqual((await mv.saveCard({ folder: 'Bio', front: 'Novo', back: '' })).id, cel2.id + 1, 'não reutiliza o id que está num mapa');
+  await assert.rejects(mv.saveMap('Bio/nada.mapa.json', {}), /não existe mais/);
+  assert.throws(() => mv.mapAbs(cel1.path), /Não é um mapa/);
+  assert.throws(() => mv.mapAbs('../fora.mapa.json'), /fora do vault/);
+  fs.writeFileSync(mv.abs('Bio/Ruim.mapa.json'), '{');
+  await assert.rejects(mv.readMap('Bio/Ruim.mapa.json'), /danificado/);
+  assert.strictEqual((await mv.listMaps('Bio'))[0].broken, true);
+  console.log('✓ mapas mentais');
+
   // ---------- Vault real (cópia; o original não é tocado) ----------
   const real = process.env.FLASHCARDS_REAL_VAULT;
   if (real && fs.existsSync(real)) {

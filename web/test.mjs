@@ -114,6 +114,19 @@ await test('backup .zip e importação de volta', async () => {
   assert.deepEqual(c.tags, ['x']);
 });
 
+await test('mapas mentais: criar, salvar, renomear a pasta e voltar do backup', async () => {
+  await v.createFolder('', 'Bio');
+  const m = await v.createMap('Bio', 'Resumo');
+  const data = { nodes: [{ id: 'a', type: 'note', text: 'oi', x: 1, y: 2 }], links: [] };
+  await v.saveMap(m.path, data);
+  await v.renameFolder('Bio', 'Biologia');
+  const entries = backup.importEntriesFromZip(backup.exportZip('V', memfs.listFiles('/vault')));
+  await memfs.replaceTree('/vault', entries);
+  assert.deepEqual((await v.readMap('Biologia/Resumo.mapa.json')).data.nodes, data.nodes);
+  assert.equal(await v.moveMap('Biologia/Resumo.mapa.json', 'Estatística'), 'Estatística/Resumo.mapa.json');
+  await memfs.promises.unlink('/vault/Estatística/Resumo.mapa.json');
+});
+
 await test('importação ignora pastas ocultas e arquivos que não são do vault', async () => {
   const files = [
     ['V/A/c [1].md', '---\nid: 1\n---\n\n## Frente\n\nOi\n\n## Verso\n\nTchau\n'],

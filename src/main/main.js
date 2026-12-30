@@ -156,6 +156,16 @@ function registerIpc() {
     await shell.trashItem(requireVault().abs(rel));
     return true;
   });
+  handle('map:list', (folder) => requireVault().listMaps(folder || ''));
+  handle('map:read', (rel) => requireVault().readMap(rel));
+  handle('map:create', (folder, name, data) => requireVault().createMap(folder || '', name, data));
+  handle('map:save', (rel, data) => requireVault().saveMap(rel, data));
+  handle('map:rename', (rel, name) => requireVault().renameMap(rel, name));
+  handle('map:move', (rel, dest) => requireVault().moveMap(rel, dest || ''));
+  handle('map:delete', async (rel) => {
+    await shell.trashItem(requireVault().mapAbs(rel));
+    return true;
+  });
   handle('vault:search', (q) => requireVault().search(q || ''));
 
   handle('image:pick', async () => {

@@ -56,6 +56,7 @@ A aparência Clássica continua disponível em Configurações. Ela usa os mesmo
 | `layout.css` | barra do topo, pastas, lista, boas-vindas |
 | `editor.css` | editor e barra de formatação |
 | `study.css` | Folhear e Revisão com o Anki |
+| `maps.css` | aba Mapas: lista, área de desenho, nós e ligações |
 | `graph.css` | painéis da aba Grafo |
 | `classic.css` | só as diferenças de geometria da Clássica |
 
@@ -67,6 +68,7 @@ Cor nova entra em `tokens.css`, nas quatro combinações, e nunca direto num com
 - `accent-soft` é o fundo do item selecionado; `accent-text`, o texto sobre a menta.
 - `bg` → `panel` → `card` são os três níveis de superfície. `panel-2` é o hover.
 - `line-soft` separa áreas; `line` contorna controles.
+- `tint-bg` e `tint-line` são a saturação e a luminosidade das cores que a pessoa dá aos nós do mapa; o matiz vem das classes `tint-*`.
 - `c-new`, `c-learn`, `c-hard` e `c-review` são os estados do Anki, usados só na revisão.
 - Texto sobre fundo mantém contraste de pelo menos 4,5:1.
 
@@ -84,9 +86,10 @@ Segoe UI na interface e no texto renderizado; monoespaçada na fonte Markdown e 
 ## Componentes
 
 - **Botões:** `.btn` neutro, `.primary` menta, `.quiet` sem contorno, `.danger` para excluir. Uma ação principal por área.
-- **Escolha única:** `.seg`, usado em Cartões/Grafo e Editar/Dividir/Visualizar.
+- **Escolha única:** `.seg`, usado em Cartões/Mapas/Grafo e Editar/Dividir/Visualizar.
 - **Cartão da lista:** mostra a frente; frentes longas esmaecem no fim. O ponto menta no canto indica que está no Anki. Pasta e tags aparecem embaixo, quando existem.
 - **Faces do editor:** Frente e Verso são dois cartões; o contorno da face em edição fica menta.
+- **Nó do mapa:** cartão tem contorno cheio, nota tem contorno tracejado. As ações aparecem ao passar o mouse, no foco ou na seleção, sempre do mesmo tamanho na tela.
 - **Cartão de estudo:** tem o tamanho do conteúdo e cresce para baixo ao mostrar a resposta, para a pergunta não sair do lugar.
 - **Teclas:** atalhos visíveis usam `<kbd>`.
 
